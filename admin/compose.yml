@@ -1,0 +1,20 @@
+services:
+  admin:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      FACTORY_KEY: ${FACTORY_KEY:-}
+      # Only Caddy can reach this container, so the visitor's address it passes on can be trusted.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes: ["data:/data"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${ADMIN_DOMAIN:-localhost} --to admin:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    depends_on: [admin]
+volumes:
+  data:
+  caddy:

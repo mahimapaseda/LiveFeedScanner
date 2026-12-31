@@ -1,12 +1,12 @@
-.gradle/
-.kotlin/
-build/
-local.properties
-.idea/
-*.iml
-captures/
-*.apk
-*.aab
+# Never commit keys, passwords, product pictures or models
 *.jks
 *.keystore
 keystore.properties
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+desktop/models/*.onnx
+desktop/dist/
+admin/data/
+.idea/
