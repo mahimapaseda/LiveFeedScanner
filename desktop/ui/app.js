@@ -113,7 +113,7 @@ function ask(title, note, yes, { input, danger, value = "", type = "text" } = {}
           el("button", { className: danger ? "danger" : "main" }, yes),
           el("button", { type: "button", onclick: () => done(null) }, t("cancel")))),
     );
-    box.onclose = () => resolve(null);
+    box.onclose = () => box.open || resolve(null); // the event of an earlier dialog can arrive late
     field?.focus();
   });
 }
@@ -173,7 +173,7 @@ function markBox(title, note, picture, { turnable = false, start = null } = {}) 
         turnable && el("button", { onclick: () => { quarter = (quarter + 1) % 4; draw(); } }, t("turn")),
         el("button", { onclick: () => done(null) }, t("cancel"))),
     );
-    dialog.onclose = () => resolve(null);
+    dialog.onclose = () => dialog.open || resolve(null);
     draw();
   });
 }
@@ -203,6 +203,9 @@ function drawHeader() {
   $("tabs").replaceChildren(...["live", "products", "history", "settings"].map((name) =>
     el("button", { "aria-current": name === tab ? "page" : null, onclick: () => go(name) }, t(name))));
   $("language").textContent = t("other_language");
+  $("office").textContent = pick(WORDS.office_status[state.office]);
+  $("office").hidden = state.office === "off";
+  $("office").className = state.office === "ok" ? "pill" : "pill no";
   $("lock").textContent = t("lock");
   $("lock").hidden = !state.hasPin || state.locked;
 }
@@ -218,7 +221,7 @@ function go(name) {
 function update(before) {
   if (!state) return;
   const key = `${tab}/${state.language}`;
-  if (!before || before.language !== state.language || before.locked !== state.locked || before.hasPin !== state.hasPin || shown !== key) drawHeader();
+  if (!before || before.language !== state.language || before.locked !== state.locked || before.hasPin !== state.hasPin || before.office !== state.office || shown !== key) drawHeader();
   drawAlarm();
   if (shown !== key) {
     shown = key;
@@ -329,6 +332,7 @@ async function buildProducts() {
   main.replaceChildren(page);
   const products = await call("GET", "/api/products").catch(() => []);
   const refresh = () => tab === "products" && buildProducts();
+  const office = state.office !== "off";
 
   const add = act(async () => {
     const name = await ask(t("add_product"), "", t("add"), { input: t("name") });
@@ -368,7 +372,8 @@ async function buildProducts() {
   });
 
   page.replaceChildren(
-    el("div", { className: "row" }, el("h1", {}, t("products")), el("div", { className: "spacer" }), el("button", { className: "main", onclick: add }, t("add_product"))),
+    el("div", { className: "row" }, el("h1", {}, t("products")), el("div", { className: "spacer" }), !office && el("button", { className: "main", onclick: add }, t("add_product"))),
+    ...(office ? [el("p", { className: "panel" }, t("from_office"))] : []),
     ...(products.length ? [] : [el("p", { className: "panel" }, t("no_products"))]),
     ...products.map((product) => el("section", { className: "panel stack" },
       el("div", { className: "row" },
@@ -376,9 +381,10 @@ async function buildProducts() {
         el("span", { className: product.ready ? "pill" : "pill no" }, t(product.ready ? "product_ready" : "product_not_ready")),
         el("div", { className: "spacer" }),
         el("button", { className: product.ready ? "" : "main", onclick: act(() => call("POST", `/api/products/${product.id}/teach`)) }, t("teach")),
-        el("button", { onclick: upload(product) }, t("upload")),
-        el("button", { onclick: rename(product) }, t("rename")),
-        el("button", { className: "danger", onclick: remove(product) }, t("delete"))),
+        !office && [
+          el("button", { onclick: upload(product) }, t("upload")),
+          el("button", { onclick: rename(product) }, t("rename")),
+          el("button", { className: "danger", onclick: remove(product) }, t("delete"))]),
       product.sameWordsAs.length > 0 && el("p", { className: "note" }, `${t("same_words")} ${product.sameWordsAs.join(", ")}`),
       product.views.map((view) => drawView(view, refresh)))));
 }
@@ -396,12 +402,12 @@ function drawView(view, refresh) {
     el("div", { className: "stack" },
       el("img", { src: `/api/views/${view.id}/picture`, alt: "" }),
       el("span", { className: "soft" }, view.taught ? t("taught_from", { n: view.taught }) : t("from_photo")),
-      el("button", { onclick: act(async () => { await call("DELETE", `/api/views/${view.id}`); refresh(); }) }, t("delete_side"))),
+      (view.taught > 0 || state.office === "off") && el("button", { onclick: act(async () => { await call("DELETE", `/api/views/${view.id}`); refresh(); }) }, t("delete_side"))),
     el("div", { className: "stack" },
       el("h2", {}, t("words_title")),
       view.words.some((w) => w.required) ? el("p", { className: "soft" }, t("words_help")) : el("p", { className: "note" }, t("no_words")),
       el("div", { className: "words" }, view.words.map((word) => el("label", {},
-        el("input", { type: "checkbox", checked: word.required, onchange: (e) => { word.required = e.target.checked; save(); } }), word.text)))));
+        el("input", { type: "checkbox", checked: word.required, disabled: state.office !== "off", onchange: (e) => { word.required = e.target.checked; save(); } }), word.text)))));
 }
 
 let teachingShown = false;
@@ -513,6 +519,9 @@ async function buildSettings() {
   const days = el("input", { type: "number", min: 1, max: 3650, value: settings.keep_days, id: "days" });
   const space = el("input", { type: "number", min: 1, max: 2000, value: settings.keep_gb, id: "space" });
   const pin = el("input", { type: "password", inputMode: "numeric", maxLength: 12, pattern: "\\d{4,12}", "aria-label": t("pin"), autocomplete: "new-password" });
+  const officeUrl = el("input", { type: "text", value: settings.office_url, id: "office-url", autocomplete: "off", spellcheck: false });
+  const officeKey = el("input", { type: "password", id: "office-key", autocomplete: "off", placeholder: settings.office_url ? t("office_saved_key") : "" });
+  const link = async (url, key) => { await call("PUT", "/api/office", { url, key }); toast(t("saved")); buildSettings(); };
   length.style.width = pin.style.width = "12rem";
 
   const markArea = act(async () => {
@@ -543,6 +552,9 @@ async function buildSettings() {
     card(t("alerts"), "", el("div", { className: "row" },
       el("label", { className: "row" }, el("input", { type: "checkbox", checked: settings.sound, onchange: (e) => act(() => put({ sound: e.target.checked }))() }), t("sound")),
       el("button", { onclick: act(async () => { if (!(await call("POST", "/api/alert/test")).ok) toast(t("sound_failed"), true); }) }, t("test")))),
+    card(t("office"), t("office_help"), el("form", { className: "form", onsubmit: (e) => { e.preventDefault(); act(() => link(officeUrl.value, officeKey.value))(); } },
+      el("label", { htmlFor: "office-url" }, t("office_url")), officeUrl, el("label", { htmlFor: "office-key" }, t("office_key")), officeKey, el("span"),
+      el("div", { className: "row" }, el("button", {}, t("save")), settings.office_url && el("button", { type: "button", onclick: act(() => link("", "")) }, t("office_unlink"))))),
     card(t("storage"), "", el("form", { className: "form", onsubmit: (e) => { e.preventDefault(); act(() => put({ keep_days: Number(days.value), keep_gb: Number(space.value) }))(); } },
       el("label", { htmlFor: "days" }, t("keep_days")), days, el("label", { htmlFor: "space" }, t("keep_gb")), space, el("span"), el("button", {}, t("save")))),
     card(t("backup"), "", el("div", { className: "row" },

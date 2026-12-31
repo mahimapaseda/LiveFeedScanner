@@ -1,4 +1,4 @@
-# LiveFeed Scanner for PC
+# LiveFeed Dashboard (factory PC)
 
 Watches a conveyor through one fixed camera. You choose the product that is running. Any other item sounds an alert, including the same packet in another flavour or size. සිංහල: [README.si.md](README.si.md)
 
@@ -7,7 +7,7 @@ Watches a conveyor through one fixed camera. You choose the product that is runn
 | Result | Screen | Sound |
 |---|---|---|
 | Right | Green | None |
-| Wrong | Red, with a picture | Beep |
+| Reject | Red, with a picture | Beep |
 | Not sure | Yellow, "Check" | A different beep |
 | Not scanning (camera, AI or disk problem) | All red | Continuous alarm |
 
@@ -20,21 +20,26 @@ An item counts as right only when its required words are read, or its print matc
 - A speaker, and a camera that gives an RTSP or HTTP video address.
 - Gaps between items. Touching or stacked items give "not sure".
 
-Everything runs on the PC. Pictures are not sent anywhere.
+All checking happens on this PC, without internet. If you link it to LiveFeed Admin, the daily counts, product names and required words are sent there. Pictures of scanned items never leave the PC.
 
 ## Install
 
-Download `LiveFeedScanner-Setup-….exe` from [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases) and run it. The installer is not code-signed, so Windows shows a warning: choose **More info → Run anyway**. Turn off sleep in the Windows power settings.
+Download `LiveFeedDashboard-Setup-….exe` from [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases) and run it. The installer is not code-signed, so Windows shows a warning: choose **More info → Run anyway**. Turn off sleep in the Windows power settings.
 
 ## Set up
 
 1. **Settings → Camera.** Enter the camera address, for example `rtsp://user:password@192.168.1.20:554/stream1`.
-   To test with a phone, install an app such as IP Webcam, fix the phone above the belt and use `rtsp://<phone address>:8080/h264.sdp`.
 2. **Settings → Empty belt.** Clear the belt, let it run and press the button. Repeat this when the camera or the light moves.
 3. **Settings → Scan area.** Mark only the belt.
 4. **Products → New product → Teach from the belt.** Send the correct item through 10 times, turned both ways. You can add a photo instead, but teaching works better.
 5. Check the **required words**. Keep the flavour and the weight ticked.
 6. **Live.** Choose the product and press Start.
+
+## Link to the office
+
+In **Settings → LiveFeed Admin** enter the address and the factory key of your [Admin server](../admin/README.md). From then on, items are added, renamed and deleted at the office. Teaching on the belt stays here. Changes from the office arrive while the line is stopped. Without internet, scanning goes on and the counts are sent later.
+
+## Sizes
 
 To tell sizes apart when the weight is not printed, enter the real size once under **Settings → Real size**, before teaching.
 
@@ -47,7 +52,7 @@ Send at least 20 correct items and 20 of each wrong flavour and size. In **Histo
 - Wired (PoE) IP camera with RTSP or ONVIF, 4 MP, 25 fps or more.
 - **Manual shutter of 1/500 s or faster**, and manual focus. With automatic shutter, moving labels blur and cannot be read.
 - Mounted straight above the belt, with a steady LED light.
-- Try it with a phone first to find the view and distance you need.
+- Borrow or try one camera before you buy, to find the view and distance you need.
 
 ## Measured so far
 
@@ -67,7 +72,7 @@ That speed allows about 2 items per second. Each item should stay in view for at
 - If the flavour is not on the side facing the camera, no camera system can tell. You need a second camera.
 - Sinhala words are not read. Labels with only Sinhala text are compared by their print, which is less certain.
 - If the picture stops for more than half a second, items may have passed unseen. The app alerts and asks you to check them.
-- The PIN stops accidental changes. It does not protect against someone who can use Windows on that PC. The camera password is stored unencrypted in the data folder.
+- The PIN stops accidental changes. It does not protect against someone who can use Windows on that PC. The camera password and the factory key are stored unencrypted in the data folder.
 
 ## Data
 

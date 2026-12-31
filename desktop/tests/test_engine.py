@@ -1,5 +1,6 @@
 """Engine, storage and API with a stand-in judge, so failures can be provoked quickly."""
 import time
+import uuid
 
 import numpy as np
 import pytest
@@ -58,7 +59,7 @@ class FakeCamera:
 
 
 def view():
-    return View("v" + str(time.perf_counter_ns()), np.zeros((320, 480, 3), np.uint8), [Word("GINGER", (0.1, 0.1, 0.9, 0.5))],
+    return View(uuid.uuid4().hex, np.zeros((320, 480, 3), np.uint8), [Word("GINGER", (0.1, 0.1, 0.9, 0.5))],
                 np.ones((1, 384), np.float32), 0.5)
 
 

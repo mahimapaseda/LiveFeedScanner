@@ -28,6 +28,7 @@ from .engine import Engine, EngineError
 from .identify.ocr import normalise
 from .identify.product import Product, Word
 from .identify.teach import TeachError
+from .office import SAFE
 from .store import RestoreError
 
 UI = Path(__file__).resolve().parent.parent / "ui"
@@ -81,6 +82,11 @@ class SettingsIn(BaseModel):
     keep_gb: float | None = Field(None, ge=0.5, le=2000)
 
 
+class OfficeIn(BaseModel):
+    url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]
+    key: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+
+
 def hash_pin(pin: str, salt: bytes | None = None) -> str:
     salt = salt or secrets.token_bytes(16)
     return salt.hex() + ":" + hashlib.scrypt(pin.encode(), salt=salt, n=2**14, r=8, p=1).hex()
@@ -100,7 +106,7 @@ def create_app(engine: Engine, key: str) -> FastAPI:
         yield
         await asyncio.to_thread(engine.stop)
 
-    app = FastAPI(title="LiveFeed Scanner", lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="LiveFeed Dashboard", lifespan=life, docs_url=None, redoc_url=None, openapi_url=None)
 
     def allowed(connection) -> bool:
         # The Host check stops other web sites from reaching this server through the browser.
@@ -134,6 +140,13 @@ def create_app(engine: Engine, key: str) -> FastAPI:
         lock["until"] = max(lock["until"], time.monotonic() + UNLOCKED_FOR) if engine.settings["pin"] else 0
 
     supervisor = [Depends(unlocked)]
+
+    def made_here() -> None:
+        """Once the office is linked, items are added and changed there, in one place."""
+        if engine.office.linked:
+            raise EngineError("office_does_this")
+
+    items = [*supervisor, Depends(made_here)]
 
     @app.get("/open")
     def open_screen(request: Request, given: str = ""):
@@ -218,21 +231,21 @@ def create_app(engine: Engine, key: str) -> FastAPI:
             product["sameWordsAs"] = [o["name"] for o in described if o["id"] != product["id"] and words[o["id"]] & words[product["id"]]]
         return described
 
-    @app.post("/api/products", dependencies=supervisor)
+    @app.post("/api/products", dependencies=items)
     def add_product(body: NewName):
         return {"id": engine.edit(lambda: engine.store.add_product(body.name))}
 
-    @app.patch("/api/products/{product_id}", dependencies=supervisor)
+    @app.patch("/api/products/{product_id}", dependencies=items)
     def rename_product(product_id: str, body: NewName):
         find(product_id)
         engine.edit(lambda: engine.store.rename_product(product_id, body.name))
 
-    @app.delete("/api/products/{product_id}", dependencies=supervisor)
+    @app.delete("/api/products/{product_id}", dependencies=items)
     def delete_product(product_id: str):
         find(product_id)
         engine.edit(lambda: engine.store.delete_product(product_id))
 
-    @app.post("/api/products/{product_id}/photos", dependencies=supervisor)
+    @app.post("/api/products/{product_id}/photos", dependencies=items)
     def add_photo(product_id: str, photo: Annotated[UploadFile, File()], crop: Annotated[str, Form()] = "0,0,1,1"):
         find(product_id)
         data = photo.file.read(MAX_UPLOAD + 1)
@@ -251,13 +264,15 @@ def create_app(engine: Engine, key: str) -> FastAPI:
             raise TeachError("photo_too_small")
         engine.add_photo(product_id, image)
 
-    @app.put("/api/views/{view_id}/words", dependencies=supervisor)
+    @app.put("/api/views/{view_id}/words", dependencies=items)
     def set_words(view_id: str, body: list[WordIn]):
         words = [Word(w.text, w.box, w.required) for w in body if normalise(w.text)]
         engine.edit(lambda: engine.store.set_words(view_id, words))
 
     @app.delete("/api/views/{view_id}", dependencies=supervisor)
     def delete_view(view_id: str):
+        if engine.office.linked and any(r["view_id"] == view_id for r in engine.store.office_photos().values()):
+            raise EngineError("office_does_this")
         engine.edit(lambda: engine.store.delete_view(view_id))
 
     @app.get("/api/views/{view_id}/picture")
@@ -338,7 +353,7 @@ def create_app(engine: Engine, key: str) -> FastAPI:
 
     @app.get("/api/settings")
     def settings():
-        shown = {k: v for k, v in engine.settings.items() if k not in ("pin", "active", "running")}
+        shown = {k: v for k, v in engine.settings.items() if k not in ("pin", "active", "running", "office_key")}
         return shown | {"source": hide_password(shown["source"])}
 
     @app.put("/api/settings", dependencies=supervisor)
@@ -352,6 +367,17 @@ def create_app(engine: Engine, key: str) -> FastAPI:
         if values.get("source") == hide_password(engine.settings["source"]):
             del values["source"]
         engine.configure(**values)
+
+    @app.put("/api/office", dependencies=supervisor)
+    def link_office(body: OfficeIn):
+        if body.url and not SAFE.match(body.url):
+            raise EngineError("needs_https")
+        # An empty key keeps the saved one, but never for a new address: that would send it to a stranger.
+        same = body.url == engine.settings["office_url"]
+        if body.url and not body.key and not (same and engine.settings["office_key"]):
+            raise EngineError("needs_key")
+        engine.configure(office_url=body.url, office_key=(body.key or engine.settings["office_key"]) if body.url else "")
+        engine.office.wake()
 
     @app.post("/api/belt", dependencies=supervisor)
     def belt():

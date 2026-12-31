@@ -2,7 +2,7 @@
 export const WORDS = {
   live: ["සජීවී", "Live"], products: ["භාණ්ඩ", "Products"], history: ["ඉතිහාසය", "History"], settings: ["සැකසුම්", "Settings"],
   other_language: ["English", "සිංහල"], lock: ["අගුළු දමන්න", "Lock"],
-  ok: ["හරි", "OK"], wrong: ["වැරදියි", "WRONG"], unsure: ["පරීක්ෂා කරන්න", "CHECK IT"],
+  ok: ["හරි", "OK"], wrong: ["REJECT", "REJECT"], unsure: ["පරීක්ෂා කරන්න", "CHECK IT"],
   waiting: ["භාණ්ඩයක් එනතුරු…", "Waiting for an item…"], ready: ["ආරම්භ කිරීමට සූදානම්", "Ready to start"],
   start: ["ස්කෑන් කිරීම අරඹන්න", "Start scanning"], stop: ["නවත්වන්න", "Stop"],
   expected: ["දැන් යන භාණ්ඩය", "Product on the belt now"], choose: ["තෝරන්න…", "Choose…"], several: ["භාණ්ඩ කිහිපයක්", "Several products"],
@@ -41,6 +41,10 @@ export const WORDS = {
   restore_q: ["දැන් තියෙන භාණ්ඩ, සැකසුම් සහ ඉතිහාසය මේ backup එකෙන් මාරු වෙනවා.", "This replaces the products, settings and history with the ones in the backup."], restored: ["ආපහු ගත්තා", "Restored"],
   pin: ["PIN අංකය", "PIN"], pin_help: ["භාණ්ඩ සහ සැකසුම් වෙනස් කරන්න PIN එකක් ඕන කරවන්න. ඉලක්කම් 4 සිට 12. හිස් කළොත් PIN අයින් වෙනවා.", "Ask for a PIN before products or settings change. 4 to 12 digits. Leave it empty to remove the PIN."],
   pin_enter: ["PIN එක දෙන්න", "Enter the PIN"], unlock: ["අරින්න", "Unlock"], saved: ["සුරැකුවා", "Saved"],
+  office: ["LiveFeed Admin (office)", "LiveFeed Admin (office)"], office_help: ["Office එකේ Admin එකට සම්බන්ධ කරන්න. ඊට පස්සේ භාණ්ඩ එකතු කරන්නේ office එකෙන්. Internet නැති වුණත් ස්කෑන් කිරීම දිගටම වැඩ කරනවා.", "Links this PC to LiveFeed Admin. Items are then added from the office. Scanning goes on without internet."],
+  office_url: ["ලිපිනය (https://…)", "Address (https://…)"], office_key: ["Factory key එක", "Factory key"], office_saved_key: ["(save කරලා තියෙනවා)", "(saved)"], office_unlink: ["සම්බන්ධය අයින් කරන්න", "Unlink"],
+  office_status: { connecting: ["සම්බන්ධ වෙනවා…", "Connecting…"], ok: ["Office එකට සම්බන්ධයි", "Office connected"], offline: ["Office එකට සම්බන්ධ නෑ", "Office not reachable"], refused: ["Office key එක වැරදියි", "Office key refused"] },
+  from_office: ["භාණ්ඩ එකතු කරන්නේ සහ වෙනස් කරන්නේ office එකේ LiveFeed Admin එකෙන්. මෙතනදී පුළුවන් belt එකෙන් උගන්වන්න විතරයි.", "Items are added and changed in LiveFeed Admin at the office. Here you can only teach them on the belt."],
   acknowledge: ["ස්කෑන් කිරීම නවත්වන්න", "Stop scanning"],
   reasons: {
     words: ["", ""], print: ["", ""], other_word: ["වෙනත් වචනයක්", "Different word"], other_look: ["වෙනත් භාණ්ඩයක්", "Different item"],
@@ -60,6 +64,7 @@ export const WORDS = {
     too_few_passes: ["තව භාණ්ඩ යවන්න ඕන", "Send more items first"], passes_differ: ["යවපු භාණ්ඩ එකිනෙකට වෙනස්. එකම භාණ්ඩය, එකම පැත්ත උඩට තියලා යවන්න.", "The items differed too much. Send the same product, same side up."],
     not_teaching: ["උගැන්වීම ආරම්භ කරලා නෑ", "Teaching has not started"], photo_too_small: ["ඡායාරූපය පොඩි වැඩියි", "The photo is too small"], too_big: ["File එක ලොකු වැඩියි", "The file is too big"], not_an_image: ["මේක ඡායාරූපයක් නෙමෙයි", "This is not a picture"],
     name_taken: ["මේ නම දැනටමත් තියෙනවා", "This name is already used"], need_one_item: ["බෙල්ට් එකේ එක භාණ්ඩයක් විතරක් තියන්න", "Put exactly one item on the belt"], wrong_pin: ["PIN එක වැරදියි", "Wrong PIN"], wait: ["වැරදි වාර වැඩියි. විනාඩියකින් උත්සාහ කරන්න.", "Too many tries. Wait one minute."],
+    office_does_this: ["මේක කරන්න ඕන office එකේ LiveFeed Admin එකෙන්", "Do this in LiveFeed Admin at the office"], needs_https: ["ලිපිනය https:// වලින් පටන් ගන්න ඕන", "The address must start with https://"], needs_key: ["Factory key එකත් දෙන්න", "Enter the factory key too"],
     bad_backup: ["මේ backup file එක පාවිච්චි කරන්න බෑ", "This backup file cannot be used"], locked: ["PIN එක ඕන", "The PIN is needed"], unknown: ["වැඩේ කරන්න බැරි වුණා", "That did not work"],
   },
 };

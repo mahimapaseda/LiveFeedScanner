@@ -1,4 +1,4 @@
-# LiveFeed Scanner: PC එකට
+# LiveFeed Dashboard: factory PC එකට
 
 Conveyor එකට උඩින් සවි කරපු camera එකකින් item එකින් එක බලනවා. දැන් යන product එක ඔබ තෝරනවා. වෙනත් එකක් ආවොත් (එකම packet එකේ වෙනත් රසයක් හෝ බරක් වුණත්) alert එකක් එනවා.
 
@@ -7,23 +7,17 @@ Conveyor එකට උඩින් සවි කරපු camera එකකින
 | ප්‍රතිඵලය | Screen | Sound |
 |---|---|---|
 | හරි | කොළ | නෑ |
-| වැරදියි | රතු, photo එකත් එක්ක | Beep |
+| REJECT | රතු, photo එකත් එක්ක | Beep |
 | පරීක්ෂා කරන්න | කහ | වෙනස් beep එකක් |
 | ස්කෑන් වෙන්නේ නෑ | මුළු screen එකම රතු | දිගටම alarm |
 
 ## Install කරන විදිහ
 
-1. [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases) එකෙන් `LiveFeedScanner-Setup-….exe` එක download කරලා run කරන්න.
+1. [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases) එකෙන් `LiveFeedDashboard-Setup-….exe` එක download කරලා run කරන්න.
 2. Windows එකෙන් warning එකක් පෙන්නුවොත් **More info → Run anyway** ඔබන්න. Installer එක code-sign කරලා නැති නිසයි ඒක එන්නේ.
 3. Windows power settings වලින් sleep එක off කරන්න.
 
 අවම PC එක: Windows 10/11 64-bit, cores 4ක් (Intel i3 8th gen මට්ටම), RAM 8GB, SSD. Graphics card එකක් ඕන නෑ.
-
-## Phone එකෙන් test කරන විදිහ
-
-1. Phone එකට "IP Webcam" වගේ app එකක් දාලා server එක start කරන්න. Phone එකයි PC එකයි එකම network එකේ තියෙන්න ඕන.
-2. Phone එක belt එකට කෙලින්ම උඩින්, හෙල්ලෙන්නේ නැති විදිහට සවි කරන්න.
-3. App එකේ **සැකසුම් → කැමරාව** එකට `rtsp://<phone එකේ address>:8080/h264.sdp` දෙන්න.
 
 ## Set up කරන පිළිවෙළ
 
@@ -33,6 +27,10 @@ Conveyor එකට උඩින් සවි කරපු camera එකකින
 4. **භාණ්ඩ → අලුත් භාණ්ඩයක් → බෙල්ට් එකෙන් උගන්වන්න:** හරි item එක දෙපැත්තට හරවලා 10 වතාවක් යවන්න.
 5. තියෙන්නම ඕන වචන බලන්න. **රසය සහ බර** තෝරලා තියෙන්න ඕන.
 6. **සජීවී:** product එක තෝරලා ස්කෑන් කිරීම අරඹන්න.
+
+## Office එකට සම්බන්ධ කරන විදිහ
+
+**සැකසුම් → LiveFeed Admin** එකේ [Admin server](../admin/README.md) එකේ ලිපිනය සහ factory key එක දෙන්න. ඊට පස්සේ items එකතු කරන්නේ, නම් වෙනස් කරන්නේ සහ මකන්නේ office එකෙන්. Belt එකෙන් ඉගැන්වීම මෙතනදීමයි. Office එකේ වෙනස්කම් එන්නේ line එක නැවැත්තුවම. Internet නැති වුණත් ස්කෑන් කිරීම දිගටම යනවා, ගණන් පස්සේ යනවා. ස්කෑන් කරපු items වල photos PC එකෙන් පිටට යන්නේ නෑ.
 
 ## ඔබේ products වලින් පරීක්ෂා කරන්න
 

@@ -31,6 +31,8 @@ DEFAULTS = {
     "active": [],
     "running": False,
     "pin": None,
+    "office_url": "",
+    "office_key": "",
 }
 
 
@@ -59,7 +61,7 @@ class Store:
         self._db.execute("PRAGMA foreign_keys=ON")
         version = self._db.execute("PRAGMA user_version").fetchone()[0]
         if version > SCHEMA:
-            raise RuntimeError("This data was made by a newer version of LiveFeed Scanner")
+            raise RuntimeError("This data was made by a newer version of LiveFeed Dashboard")
         with self._db:
             self._db.executescript(f"""
                 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -72,6 +74,8 @@ class Store:
                     id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, verdict TEXT NOT NULL, reason TEXT NOT NULL,
                     detail TEXT NOT NULL, expected TEXT NOT NULL, picture TEXT, took_ms INTEGER, review TEXT);
                 CREATE INDEX IF NOT EXISTS events_at ON events(at);
+                CREATE TABLE IF NOT EXISTS office_photos (
+                    id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE, view_id TEXT, error TEXT);
                 PRAGMA user_version={SCHEMA};
             """)
 
@@ -124,8 +128,8 @@ class Store:
             products[row["product_id"]].views.append(View.unpack(row["id"], words, row["data"]))
         return list(products.values())
 
-    def add_product(self, name: str) -> str:
-        product_id = uuid.uuid4().hex
+    def add_product(self, name: str, product_id: str | None = None) -> str:
+        product_id = product_id or uuid.uuid4().hex
         with self._lock, self._db:
             self._db.execute("INSERT INTO products VALUES (?, ?, ?)", (product_id, name, time.time()))
         return product_id
@@ -149,6 +153,40 @@ class Store:
     def delete_view(self, view_id: str) -> None:
         with self._lock, self._db:
             self._db.execute("DELETE FROM views WHERE id=?", (view_id,))
+
+    # Office --------------------------------------------------------------------------------
+
+    def office_id(self) -> str:
+        """Names this PC's data to the office. A backup carries it along."""
+        with self._lock, self._db:
+            self._db.execute("INSERT OR IGNORE INTO blobs VALUES ('office_id', ?)", (uuid.uuid4().hex.encode(),))
+            return bytes(self._db.execute("SELECT value FROM blobs WHERE name='office_id'").fetchone()["value"]).decode()
+
+    def office_photos(self) -> dict[str, dict]:
+        with self._lock:
+            return {r["id"]: dict(r) for r in self._db.execute("SELECT * FROM office_photos")}
+
+    def keep_office_photo(self, photo_id: str, product_id: str, view_id: str | None, error: str | None) -> None:
+        with self._lock, self._db:
+            self._db.execute("INSERT OR REPLACE INTO office_photos VALUES (?, ?, ?, ?)", (photo_id, product_id, view_id, error))
+
+    def forget_office_photo(self, photo_id: str) -> None:
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM views WHERE id=(SELECT view_id FROM office_photos WHERE id=?)", (photo_id,))
+            self._db.execute("DELETE FROM office_photos WHERE id=?", (photo_id,))
+
+    def days(self, last: int | None = None) -> dict[str, dict[str, int]]:
+        """Totals per local day, for the last few days or for all of them."""
+        since = 0 if last is None else time.time() - last * 86400
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT date(at, 'unixepoch', 'localtime') day, verdict, COUNT(*) n FROM events "
+                "WHERE date(at, 'unixepoch', 'localtime') >= date(?, 'unixepoch', 'localtime') AND at >= ? GROUP BY day, verdict",
+                (since, since - 86400)).fetchall()
+        days: dict[str, dict[str, int]] = {}
+        for row in rows:
+            days.setdefault(row["day"], {"ok": 0, "wrong": 0, "unsure": 0})[row["verdict"]] = row["n"]
+        return days
 
     @staticmethod
     def _words(words: list[Word]) -> str:

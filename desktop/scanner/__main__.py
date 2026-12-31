@@ -139,7 +139,7 @@ def window(full_screen: bool) -> int:
     supervisor = Supervisor(secrets.token_urlsafe(24))
     watcher = threading.Thread(target=supervisor.run, daemon=True)
     watcher.start()
-    screen = webview.create_window("LiveFeed Scanner", html=WAITING, width=1280, height=800, min_size=(960, 640),
+    screen = webview.create_window("LiveFeed Dashboard", html=WAITING, width=1280, height=800, min_size=(960, 640),
                                    fullscreen=full_screen, background_color="#0f1418", confirm_close=True)
 
     def show() -> None:

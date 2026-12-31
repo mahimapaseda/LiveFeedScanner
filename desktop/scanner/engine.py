@@ -17,6 +17,7 @@ from .camera import Camera, hide_password
 from .detect import Belt, Detector
 from .identify.decide import Decision, Judge, Verdict
 from .identify.product import Product
+from .office import Office
 from .identify.teach import MIN_PASSES, Pass, TeachError, from_passes, from_photo
 from .store import Store
 from .track import Item, Tracker
@@ -68,6 +69,7 @@ class Engine:
         self._busy_since: float | None = None
         self._beat = time.monotonic()
         self._frame_at: float | None = None
+        self.office = Office(self)
         self._broken: dict[str, float] = {}  # problem -> when to forget it
 
     # Life cycle ----------------------------------------------------------------------------
@@ -79,9 +81,11 @@ class Engine:
             thread = threading.Thread(target=self._keep_going, args=(work,), name=work.__name__, daemon=True)
             thread.start()
             self._threads.append(thread)
+        self.office.start()
 
     def stop(self) -> None:
         self._stop.set()
+        self.office.stop()
         for thread in self._threads:
             thread.join(timeout=5)
         if self.camera:
@@ -353,13 +357,14 @@ class Engine:
         self.reload_products()
         return result
 
-    def add_photo(self, product_id: str, photo: np.ndarray) -> None:
+    def add_photo(self, product_id: str, photo: np.ndarray) -> str:
         if self.judge is None:
             raise EngineError("starting")
         self._idle()
         with self._ai:
             view = from_photo(self.judge, photo)
         self.edit(lambda: self.store.add_view(product_id, view))
+        return view.id
 
     def restore(self, source: Path) -> None:
         with self._lock:
@@ -448,6 +453,6 @@ class Engine:
             return {
                 "running": self.running, "fault": self.fault, "last": self.last, "teaching": teaching,
                 "active": self.settings["active"], "today": self.store.counts(midnight), "sound": self.settings["sound"],
-                "soundFailed": self.alerts.failed, "language": self.settings["language"], "belt": self.belt is not None,
+                "soundFailed": self.alerts.failed, "office": self.office.status, "language": self.settings["language"], "belt": self.belt is not None,
                 "source": hide_password(self.settings["source"]), "calibrated": self.settings["mm_per_px"] is not None,
             }

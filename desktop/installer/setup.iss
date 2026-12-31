@@ -5,10 +5,10 @@
 
 [Setup]
 AppId={{5E0B7C1E-2B0D-4A5C-9E53-6B1B9C0E7A41}
-AppName=LiveFeed Scanner
+AppName=LiveFeed Dashboard
 AppVersion={#Version}
-DefaultDirName={autopf}\LiveFeedScanner
-DefaultGroupName=LiveFeed Scanner
+DefaultDirName={autopf}\LiveFeedDashboard
+DefaultGroupName=LiveFeed Dashboard
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=commandline
@@ -16,9 +16,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=..\dist
-OutputBaseFilename=LiveFeedScanner-Setup-{#Version}
+OutputBaseFilename=LiveFeedDashboard-Setup-{#Version}
 SetupIconFile=..\ui\icon.ico
-UninstallDisplayIcon={app}\LiveFeedScanner.exe
+UninstallDisplayIcon={app}\LiveFeedDashboard.exe
 Compression=lzma2/fast
 SolidCompression=yes
 CloseApplications=yes
@@ -32,19 +32,19 @@ Name: desktopicon; Description: "Desktop icon"
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "..\dist\LiveFeedScanner\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "..\dist\LiveFeedDashboard\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Dirs]
 ; Products, settings and history. Kept when the program is removed. Every user of this PC runs the same line.
 Name: "{commonappdata}\LiveFeedScanner"; Permissions: users-modify; Flags: uninsneveruninstall; Check: IsAdminInstallMode
 
 [Icons]
-Name: "{group}\LiveFeed Scanner"; Filename: "{app}\LiveFeedScanner.exe"
-Name: "{autodesktop}\LiveFeed Scanner"; Filename: "{app}\LiveFeedScanner.exe"; Tasks: desktopicon
-Name: "{autostartup}\LiveFeed Scanner"; Filename: "{app}\LiveFeedScanner.exe"; Parameters: "--fullscreen"; Tasks: autostart
+Name: "{group}\LiveFeed Dashboard"; Filename: "{app}\LiveFeedDashboard.exe"
+Name: "{autodesktop}\LiveFeed Dashboard"; Filename: "{app}\LiveFeedDashboard.exe"; Tasks: desktopicon
+Name: "{autostartup}\LiveFeed Dashboard"; Filename: "{app}\LiveFeedDashboard.exe"; Parameters: "--fullscreen"; Tasks: autostart
 
 [Run]
-Filename: "{app}\LiveFeedScanner.exe"; Description: "Start LiveFeed Scanner"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\LiveFeedDashboard.exe"; Description: "Start LiveFeed Dashboard"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function HasWebView: Boolean;
@@ -61,6 +61,6 @@ function InitializeSetup: Boolean;
 begin
   Result := True;
   if not HasWebView then
-    SuppressibleMsgBox('LiveFeed Scanner needs the Microsoft Edge WebView2 Runtime, which this PC does not have. ' +
-      'Install it from Microsoft (free), then start LiveFeed Scanner.', mbInformation, MB_OK, IDOK);
+    SuppressibleMsgBox('LiveFeed Dashboard needs the Microsoft Edge WebView2 Runtime, which this PC does not have. ' +
+      'Install it from Microsoft (free), then start LiveFeed Dashboard.', mbInformation, MB_OK, IDOK);
 end;

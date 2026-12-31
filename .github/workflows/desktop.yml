@@ -1,9 +1,9 @@
-name: Desktop tests
+name: Tests
 on:
   push:
-    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "admin/**", ".github/workflows/desktop.yml"]
   pull_request:
-    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", "admin/**", ".github/workflows/desktop.yml"]
 permissions:
   contents: read
 jobs:
@@ -27,3 +27,5 @@ jobs:
           key: model-${{ hashFiles('desktop/tools/get_models.py') }}
       - run: python -m tools.get_models
       - run: python -m pytest -q
+      - run: python -m pytest -q
+        working-directory: admin

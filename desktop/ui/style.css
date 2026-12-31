@@ -42,7 +42,8 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 1rem; }
 .verdict { flex: 1; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); padding: 1.25rem; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; gap: .6rem; min-height: 270px; }
 .verdict .word { font-size: clamp(1.8rem, 3.2vw, 3.4rem); font-weight: 800; line-height: 1.2; }
-.verdict img { max-width: 100%; max-height: 28vh; border-radius: 8px; }
+.verdict img { max-width: 100%; max-height: 28vh; flex: 0 1 auto; min-height: 0; object-fit: contain; border-radius: 8px; }
+.verdict > :not(img) { flex: none; }
 .verdict.ok { background: var(--ok); } .verdict.wrong { background: var(--wrong); }
 .verdict.unsure { background: var(--unsure); color: #201600; }
 .verdict.new { animation: pop .25s ease-out; }
@@ -67,6 +68,7 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 1rem; }
 .words label { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; overflow-wrap: anywhere; }
 .note { border-left: 4px solid var(--unsure); padding: .4rem .75rem; background: #2a2414; border-radius: 4px; }
 .pill { font-size: .85rem; padding: .1rem .6rem; border-radius: 99px; background: #24453a; } .pill.no { background: #57431a; }
+
 
 /* History */
 .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }

@@ -32,5 +32,5 @@ a = Analysis(
     excludes=["tkinter", "pytest", "matplotlib", "IPython"],
 )
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, exclude_binaries=True, name="LiveFeedScanner", console=False, icon=str(root / "ui" / "icon.ico"))
-COLLECT(exe, a.binaries, a.datas, name="LiveFeedScanner")
+exe = EXE(pyz, a.scripts, exclude_binaries=True, name="LiveFeedDashboard", console=False, icon=str(root / "ui" / "icon.ico"))
+COLLECT(exe, a.binaries, a.datas, name="LiveFeedDashboard")
