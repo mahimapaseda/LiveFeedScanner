@@ -10,3 +10,10 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+
+# Desktop app
+.venv/
+__pycache__/
+.pytest_cache/
+desktop/models/*.onnx
+desktop/dist/

@@ -1,5 +1,7 @@
 # LiveFeed Scanner
 
+**For a conveyor with a CCTV or IP camera, use the [PC version](desktop/README.md).** The rest of this page is about the Android app.
+
 An Android app that watches items through the phone camera and beeps when an item is **not** one you uploaded.
 
 | In the scan box | Screen | Sound |
@@ -12,7 +14,7 @@ Everything runs on the phone. The app has no internet permission, so your images
 
 ## Install
 
-1. Download the APK from [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases/latest) on an Android 8.0 or newer phone.
+1. Download the APK from [Releases](https://github.com/mahimapaseda/LiveFeedScanner/releases/tag/v1.0.0) on an Android 8.0 or newer phone.
 2. Open it and allow installs from your browser or file manager when Android asks.
 
 ## Use
@@ -30,7 +32,7 @@ The beep uses the phone's alarm volume.
 - Items that look almost the same, such as two flavours in similar packets, can be confused.
 - It compares one item at a time.
 - It scans only while the app is open on screen.
-- It uses the phone's own camera. CCTV and IP cameras are not supported.
+- It uses the phone's own camera. For CCTV and IP cameras, use the [PC version](desktop/README.md).
 
 ## Build
 

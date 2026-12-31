@@ -1,0 +1,13 @@
+LiveFeed Scanner for PC includes these works, among others:
+
+DINOv2 (small), Meta Platforms, Inc.: Apache License 2.0
+  https://github.com/facebookresearch/dinov2
+  Used as an ONNX file converted by the Xenova / onnx-community project.
+PP-OCR models, PaddlePaddle Authors: Apache License 2.0
+  https://github.com/PaddlePaddle/PaddleOCR
+RapidOCR: Apache License 2.0    https://github.com/RapidAI/RapidOCR
+ONNX Runtime, Microsoft: MIT License
+OpenCV: Apache License 2.0. Its Windows package contains FFmpeg libraries under the LGPL 2.1.
+FastAPI, Uvicorn, pywebview, NumPy and others: see the "licences" folder.
+
+The full licence texts are in the "licences" folder inside the program folder.
